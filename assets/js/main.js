@@ -1,8 +1,10 @@
 /**
  * Soham Patil - Portfolio Main JavaScript
  * Handles Theme toggling (Day/Night mode), Typewriter effect, Developer CLI terminal,
- * Architecture modal, and interactive UX.
+ * Architecture modal, clipboard toast, and interactive UX.
  */
+
+let toastTimeout = null;
 
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
@@ -13,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initContactForm();
   initClipboardButtons();
 
-  // Initialize Lucide icons if available (with fallback safety)
+  // Initialize Lucide icons if available
   if (window.lucide && typeof window.lucide.createIcons === 'function') {
     try {
       window.lucide.createIcons();
@@ -30,7 +32,6 @@ function initTheme() {
   const themeToggleButtons = document.querySelectorAll('.theme-toggle-btn');
   const storedTheme = localStorage.getItem('theme-preference');
 
-  // If user stored 'light', remove 'dark' class. Default is dark mode.
   if (storedTheme === 'light') {
     document.documentElement.classList.remove('dark');
   } else {
@@ -58,14 +59,17 @@ function updateThemeIcons() {
   const isDark = document.documentElement.classList.contains('dark');
   const sunIcons = document.querySelectorAll('.theme-sun-icon');
   const moonIcons = document.querySelectorAll('.theme-moon-icon');
+  const themeToggleButtons = document.querySelectorAll('.theme-toggle-btn');
 
-  // Sun icon is visible in Day mode (clicking switches to Dark)
-  // Moon icon is visible in Dark mode (clicking switches to Light)
   sunIcons.forEach(icon => {
     icon.classList.toggle('hidden', isDark);
   });
   moonIcons.forEach(icon => {
     icon.classList.toggle('hidden', !isDark);
+  });
+  themeToggleButtons.forEach(btn => {
+    btn.setAttribute('aria-pressed', String(!isDark));
+    btn.setAttribute('title', isDark ? 'Switch to Day Mode' : 'Switch to Night Mode');
   });
 }
 
@@ -80,7 +84,7 @@ function initTypewriter() {
     'Full-Stack Java Engineer',
     'Spring Boot & Microservices Builder',
     'Creator of GenBank Banking Platform',
-    '100+ Days LeetCode Consistency Achiever',
+    '100 Days Badge 2026 on LeetCode',
     'B.E. Computer Engineering @ SPPU (8.23 CGPA)'
   ];
 
@@ -104,11 +108,11 @@ function initTypewriter() {
 
     if (!isDeleting && charIndex === currentRole.length) {
       isDeleting = true;
-      typingSpeed = 1800; // Pause at end of text
+      typingSpeed = 1800;
     } else if (isDeleting && charIndex === 0) {
       isDeleting = false;
       roleIndex = (roleIndex + 1) % roles.length;
-      typingSpeed = 350; // Pause before typing next string
+      typingSpeed = 350;
     }
 
     setTimeout(type, typingSpeed);
@@ -126,22 +130,33 @@ function initNavigation() {
   const navLinks = document.querySelectorAll('.nav-link');
   const sections = document.querySelectorAll('section[id]');
 
+  function closeMobileMenu() {
+    if (mobileMenu && mobileMenuBtn) {
+      mobileMenu.classList.add('hidden');
+      mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+
   if (mobileMenuBtn && mobileMenu) {
     mobileMenuBtn.addEventListener('click', () => {
+      const willOpen = mobileMenu.classList.contains('hidden');
       mobileMenu.classList.toggle('hidden');
+      mobileMenuBtn.setAttribute('aria-expanded', String(willOpen));
     });
 
-    // Close mobile menu when clicking any nav link
     navLinks.forEach(link => {
-      link.addEventListener('click', () => {
-        mobileMenu.classList.add('hidden');
-      });
+      link.addEventListener('click', closeMobileMenu);
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 768) {
+        closeMobileMenu();
+      }
     });
   }
 
-  // Scroll spy to highlight active link
   window.addEventListener('scroll', () => {
-    const scrollY = window.pageYOffset + 120;
+    const scrollY = window.scrollY + 120;
 
     sections.forEach(current => {
       const sectionHeight = current.offsetHeight;
@@ -162,7 +177,24 @@ function initNavigation() {
 }
 
 /* ==========================================================================
-   4. INTERACTIVE TERMINAL (Easter Egg & Dev CLI)
+   4. MODAL HELPERS (Scroll Lock & Focus)
+   ========================================================================== */
+function openModal(modal) {
+  if (!modal) return;
+  modal.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(modal) {
+  if (!modal) return;
+  modal.classList.remove('active');
+  if (!document.querySelector('.modal-overlay.active')) {
+    document.body.style.overflow = '';
+  }
+}
+
+/* ==========================================================================
+   5. INTERACTIVE TERMINAL (Easter Egg & Dev CLI)
    ========================================================================== */
 function initTerminal() {
   const openTerminalBtns = document.querySelectorAll('.open-terminal-btn');
@@ -175,25 +207,23 @@ function initTerminal() {
 
   openTerminalBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      terminalModal.classList.add('active');
-      terminalInput.focus();
+      openModal(terminalModal);
+      setTimeout(() => terminalInput.focus(), 50);
     });
   });
 
   if (closeTerminalBtn) {
     closeTerminalBtn.addEventListener('click', () => {
-      terminalModal.classList.remove('active');
+      closeModal(terminalModal);
     });
   }
 
-  // Close modal when clicking outside
   terminalModal.addEventListener('click', (e) => {
     if (e.target === terminalModal) {
-      terminalModal.classList.remove('active');
+      closeModal(terminalModal);
     }
   });
 
-  // Handle command submissions
   terminalInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       const command = terminalInput.value.trim().toLowerCase();
@@ -203,7 +233,6 @@ function initTerminal() {
   });
 
   function executeCommand(cmd) {
-    // Print input line
     const inputLine = document.createElement('div');
     inputLine.className = 'flex items-center space-x-2 text-zinc-400 mt-2 mb-1';
     inputLine.innerHTML = `<span class="text-emerald-400 font-bold">soham@terminal:~$</span> <span class="text-white">${escapeHtml(cmd)}</span>`;
@@ -218,14 +247,14 @@ function initTerminal() {
           <div class="space-y-1 text-sm">
             <p class="text-indigo-400 font-bold">Available Commands:</p>
             <p><span class="text-yellow-400 w-24 inline-block font-mono">about</span> - Brief summary of Soham Patil</p>
-            <p><span class="text-yellow-400 w-24 inline-block font-mono">projects</span> - View GenBank banking platform & architecture</p>
+            <p><span class="text-yellow-400 w-24 inline-block font-mono">projects</span> - View GenBank banking platform &amp; architecture</p>
             <p><span class="text-yellow-400 w-24 inline-block font-mono">skills</span> - Display technical competency taxonomy</p>
-            <p><span class="text-yellow-400 w-24 inline-block font-mono">leetcode</span> - Fetch LeetCode problem solving & badge metrics</p>
-            <p><span class="text-yellow-400 w-24 inline-block font-mono">hackerrank</span> - View HackerRank stars & achievements</p>
-            <p><span class="text-yellow-400 w-24 inline-block font-mono">education</span> - Academic background & CGPA</p>
-            <p><span class="text-yellow-400 w-24 inline-block font-mono">resume</span> - Download official PDF resume</p>
-            <p><span class="text-yellow-400 w-24 inline-block font-mono">contact</span> - Contact channels (Email, Phone, LinkedIn)</p>
-            <p><span class="text-yellow-400 w-24 inline-block font-mono">sudo hire</span> - The easiest decision you'll make today 🚀</p>
+            <p><span class="text-yellow-400 w-24 inline-block font-mono">leetcode</span> - Fetch LeetCode problem solving &amp; badge metrics</p>
+            <p><span class="text-yellow-400 w-24 inline-block font-mono">hackerrank</span> - View HackerRank stars &amp; achievements</p>
+            <p><span class="text-yellow-400 w-24 inline-block font-mono">education</span> - Academic background &amp; CGPA</p>
+            <p><span class="text-yellow-400 w-24 inline-block font-mono">resume</span> - Open official PDF resume</p>
+            <p><span class="text-yellow-400 w-24 inline-block font-mono">contact</span> - Contact channels (Email, LinkedIn, GitHub)</p>
+            <p><span class="text-yellow-400 w-24 inline-block font-mono">sudo hire</span> - Connect with Soham right away 🚀</p>
             <p><span class="text-yellow-400 w-24 inline-block font-mono">clear</span> - Clear terminal window</p>
             <p><span class="text-yellow-400 w-24 inline-block font-mono">exit</span> - Close terminal</p>
           </div>
@@ -235,7 +264,7 @@ function initTerminal() {
       case 'about':
         response.innerHTML = `
           <p class="text-sm">
-            <span class="text-indigo-400 font-semibold">Soham Patil</span> is a final-year Computer Engineering student at Dr. D. Y. Patil College of Engineering & Innovation (SPPU), Pune. Strongest in Core Java, Spring Boot, and Data Structures & Algorithms, he specializes in building robust, production-grade backends with high concurrency guarantees and clean architecture.
+            <span class="text-indigo-400 font-semibold">Soham Patil</span> is a final-year Computer Engineering student at Dr. D. Y. Patil College of Engineering &amp; Innovation (SPPU), Pune. Strongest in Core Java, Spring Boot, and Data Structures &amp; Algorithms, he builds practical full-stack systems with MySQL, concurrency safety, and clean architecture.
           </p>
         `;
         break;
@@ -244,10 +273,10 @@ function initTerminal() {
         response.innerHTML = `
           <div class="space-y-2 text-sm">
             <div>
-              <p class="text-emerald-400 font-bold">⚡ GenBank: Core Banking & NetBanking Platform</p>
-              <p class="text-zinc-400">Stack: Java 21, Spring Boot 4, MySQL, Python FastAPI, Spring Security, JUnit 5, Mockito</p>
-              <p class="text-zinc-400">Highlights: Double-entry bookkeeping, Optimistic locking (@Version), Decoupled OTP microservice, RBAC security, 23+ unit test suites.</p>
-              <a href="https://github.com/patilsoham189-cpu/GenBank" target="_blank" class="text-indigo-400 underline hover:text-indigo-300">github.com/patilsoham189-cpu/GenBank</a>
+              <p class="text-emerald-400 font-bold">⚡ GenBank: Core Banking &amp; NetBanking Platform</p>
+              <p class="text-zinc-400">Stack: Java 21 LTS, Spring Boot 4, MySQL, Python FastAPI, Spring Security 6, Hibernate 7, Thymeleaf, Docker, JUnit 5, Mockito</p>
+              <p class="text-zinc-400">Highlights: Double-entry clearing ledger, optimistic locking (@Version), CSPRNG FastAPI OTP microservice, RBAC security, 48 automated tests + GitHub Actions CI.</p>
+              <a href="https://github.com/patilsoham189-cpu/GenBank" target="_blank" rel="noopener noreferrer" class="text-indigo-400 underline hover:text-indigo-300">github.com/patilsoham189-cpu/GenBank</a>
             </div>
           </div>
         `;
@@ -256,11 +285,11 @@ function initTerminal() {
       case 'skills':
         response.innerHTML = `
           <pre class="text-xs text-indigo-300 font-mono">
-├── Languages: Java 21 (OOP, Streams, Concurrency), Python, JavaScript, SQL, HTML5, CSS3
-├── Backend: Spring Boot, Spring Security, JPA/Hibernate, RESTful APIs, Python FastAPI
-├── Databases: MySQL (Complex Indexing, Normalization, ACID Transactions, Optimistic Locking)
-├── Testing & Tools: JUnit 5, Mockito, Git, GitHub, Maven, Postman
-└── CS Fundamentals: Data Structures & Algorithms, Object-Oriented Design, DBMS
+├── Languages: Java 21, Python, SQL, HTML5, CSS3, JavaScript
+├── Backend: Spring Boot 4, Spring Security 6, JPA/Hibernate 7, REST APIs, Python FastAPI, Thymeleaf
+├── Databases: MySQL (Double-Entry Schema, Optimistic Locking @Version, ACID Transactions)
+├── Testing &amp; Tools: JUnit 5, Mockito, Git, GitHub, Maven Wrapper, Docker
+└── CS Fundamentals: Data Structures &amp; Algorithms, Object-Oriented Programming (OOP), DBMS
           </pre>
         `;
         break;
@@ -268,11 +297,11 @@ function initTerminal() {
       case 'leetcode':
         response.innerHTML = `
           <div class="text-sm space-y-1">
-            <p><span class="text-amber-400 font-bold">Handle:</span> @Soham416 (Rank: 2,638,551)</p>
-            <p><span class="text-emerald-400 font-bold">Problems Solved:</span> 55+ (Easy: 46 | Medium: 8 | Hard: 1)</p>
-            <p><span class="text-indigo-400 font-bold">Consistency:</span> 81-Day Maximum Streak | 118 Active Days | 174 Submissions</p>
+            <p><span class="text-amber-400 font-bold">Handle:</span> @Soham416 (Global Rank: 2,608,970)</p>
+            <p><span class="text-emerald-400 font-bold">Problems Solved:</span> 57 in Java (Easy: 48 | Medium: 8 | Hard: 1)</p>
+            <p><span class="text-indigo-400 font-bold">Consistency:</span> 151 Active Days | 81-Day Max Streak | 209 Submissions</p>
             <p><span class="text-amber-300 font-bold">Badges Awarded:</span> 100 Days Badge 2026, 50 Days Badge 2026</p>
-            <a href="https://leetcode.com/u/Soham416/" target="_blank" class="text-indigo-400 underline">leetcode.com/u/Soham416/</a>
+            <a href="https://leetcode.com/u/Soham416/" target="_blank" rel="noopener noreferrer" class="text-indigo-400 underline">leetcode.com/u/Soham416/</a>
           </div>
         `;
         break;
@@ -282,7 +311,7 @@ function initTerminal() {
           <div class="text-sm space-y-1">
             <p><span class="text-amber-400 font-bold">Handle:</span> @patilsoham189</p>
             <p><span class="text-emerald-400 font-bold">Badges:</span> ⭐⭐⭐ Java 3-Star Badge | ⭐ Python 1-Star Badge</p>
-            <a href="https://hackerrank.com/profile/patilsoham189" target="_blank" class="text-indigo-400 underline">hackerrank.com/profile/patilsoham189</a>
+            <a href="https://www.hackerrank.com/profile/patilsoham189" target="_blank" rel="noopener noreferrer" class="text-indigo-400 underline">hackerrank.com/profile/patilsoham189</a>
           </div>
         `;
         break;
@@ -290,8 +319,8 @@ function initTerminal() {
       case 'education':
         response.innerHTML = `
           <div class="text-sm space-y-1">
-            <p class="text-indigo-400 font-bold">🎓 Dr. D. Y. Patil College of Engineering & Innovation (SPPU), Pune</p>
-            <p>Bachelor of Engineering (B.E.) in Computer Engineering (2023 – 2027)</p>
+            <p class="text-indigo-400 font-bold">🎓 Dr. D. Y. Patil College of Engineering &amp; Innovation (SPPU), Pune</p>
+            <p>Bachelor of Engineering (B.E.) in Computer Engineering (July 2023 – 2027)</p>
             <p><span class="text-emerald-400 font-semibold">Current CGPA:</span> 8.23 / 10.0</p>
             <p class="text-zinc-400">12th Grade (HSC): 78.00% (Completed 2023) | 10th Grade (SSC): 94.80% (Completed 2021)</p>
           </div>
@@ -300,16 +329,16 @@ function initTerminal() {
 
       case 'resume':
         response.innerHTML = `<p class="text-emerald-400">Opening resume in a new tab...</p>`;
-        window.open('assets/docs/Soham_Patil_Resume.pdf', '_blank');
+        window.open('assets/docs/Soham_Patil_Resume.pdf', '_blank', 'noopener,noreferrer');
         break;
 
       case 'contact':
         response.innerHTML = `
           <div class="text-sm space-y-1">
             <p>📧 Email: <a href="mailto:patilsoham189@gmail.com" class="text-indigo-400 underline">patilsoham189@gmail.com</a></p>
-            <p>🌐 LinkedIn: <a href="https://linkedin.com/in/soham-patil-cs" target="_blank" class="text-indigo-400 underline">linkedin.com/in/soham-patil-cs</a></p>
-            <p>💻 GitHub: <a href="https://github.com/patilsoham189-cpu" target="_blank" class="text-indigo-400 underline">github.com/patilsoham189-cpu</a></p>
-            <p>📍 Location: Pune, Maharashtra, India (Open to Remote / Relocation)</p>
+            <p>🌐 LinkedIn: <a href="https://www.linkedin.com/in/soham-patil-cs/" target="_blank" rel="noopener noreferrer" class="text-indigo-400 underline">linkedin.com/in/soham-patil-cs</a></p>
+            <p>💻 GitHub: <a href="https://github.com/patilsoham189-cpu" target="_blank" rel="noopener noreferrer" class="text-indigo-400 underline">github.com/patilsoham189-cpu</a></p>
+            <p>📍 Location: Pune, Maharashtra, India (Open to On-site, Hybrid &amp; Remote)</p>
           </div>
         `;
         break;
@@ -319,11 +348,11 @@ function initTerminal() {
         response.innerHTML = `
           <div class="p-3 bg-emerald-950/60 border border-emerald-500/40 rounded-lg text-sm space-y-2">
             <p class="text-emerald-300 font-bold text-base">🎉 ACCESS GRANTED: Offer Letter Initialized!</p>
-            <p class="text-emerald-200">You've unlocked an enthusiastic, proactive Java Full-Stack Engineer with proven algorithmic discipline, 100+ days continuous problem-solving streak, and real Spring Boot banking architecture experience.</p>
+            <p class="text-emerald-200">You've unlocked a proactive Full-Stack Java Engineer with 151 active days on LeetCode (81-day max streak) and real Spring Boot + FastAPI microservices architecture experience.</p>
             <p class="text-white">Let's connect immediately:</p>
             <div class="flex items-center space-x-3 pt-1">
               <a href="mailto:patilsoham189@gmail.com?subject=Interview%20Invitation%20for%20Soham%20Patil" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-xs font-semibold">Email Soham Now</a>
-              <a href="https://linkedin.com/in/soham-patil-cs" target="_blank" class="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-white rounded text-xs">LinkedIn Connect</a>
+              <a href="https://www.linkedin.com/in/soham-patil-cs/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-white rounded text-xs">LinkedIn Connect</a>
             </div>
           </div>
         `;
@@ -336,7 +365,7 @@ function initTerminal() {
       case 'exit':
       case 'close':
       case 'quit':
-        terminalModal.classList.remove('active');
+        closeModal(terminalModal);
         return;
 
       case '':
@@ -353,7 +382,7 @@ function initTerminal() {
 }
 
 /* ==========================================================================
-   5. MODALS (Architecture & Details Viewer)
+   6. MODALS (Architecture & Details Viewer)
    ========================================================================== */
 function initModals() {
   const openArchModalBtns = document.querySelectorAll('.open-genbank-arch-btn');
@@ -362,35 +391,34 @@ function initModals() {
 
   openArchModalBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      if (archModal) archModal.classList.add('active');
+      openModal(archModal);
     });
   });
 
   if (closeArchModalBtn && archModal) {
     closeArchModalBtn.addEventListener('click', () => {
-      archModal.classList.remove('active');
+      closeModal(archModal);
     });
   }
 
   if (archModal) {
     archModal.addEventListener('click', (e) => {
       if (e.target === archModal) {
-        archModal.classList.remove('active');
+        closeModal(archModal);
       }
     });
   }
 
-  // Close modals on Escape key
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       const activeModals = document.querySelectorAll('.modal-overlay.active');
-      activeModals.forEach(m => m.classList.remove('active'));
+      activeModals.forEach(m => closeModal(m));
     }
   });
 }
 
 /* ==========================================================================
-   6. CONTACT FORM HANDLER
+   7. CONTACT FORM HANDLER
    ========================================================================== */
 function initContactForm() {
   const form = document.getElementById('portfolio-contact-form');
@@ -399,14 +427,13 @@ function initContactForm() {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
 
-    const name = document.getElementById('contact-name')?.value || '';
-    const email = document.getElementById('contact-email')?.value || '';
-    const subject = document.getElementById('contact-subject')?.value || 'Inquiry from Portfolio';
-    const message = document.getElementById('contact-message')?.value || '';
+    const name = (document.getElementById('contact-name')?.value || '').trim();
+    const email = (document.getElementById('contact-email')?.value || '').trim();
+    const subject = (document.getElementById('contact-subject')?.value || '').trim() || 'Inquiry from Portfolio';
+    const message = (document.getElementById('contact-message')?.value || '').trim();
 
-    // Create mailto link for direct sending
-    const bodyContent = `Name: ${name}%0D%0AEmail: ${email}%0D%0A%0D%0AMessage:%0D%0A${encodeURIComponent(message)}`;
-    const mailtoUrl = `mailto:patilsoham189@gmail.com?subject=${encodeURIComponent(subject)}&body=${bodyContent}`;
+    const bodyText = `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
+    const mailtoUrl = `mailto:patilsoham189@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
 
     window.location.href = mailtoUrl;
 
@@ -416,7 +443,7 @@ function initContactForm() {
 }
 
 /* ==========================================================================
-   7. CLIPBOARD & TOAST HELPERS
+   8. CLIPBOARD & TOAST HELPERS
    ========================================================================== */
 function initClipboardButtons() {
   const copyButtons = document.querySelectorAll('[data-copy]');
@@ -453,11 +480,16 @@ function showToast(message) {
 
   if (!toast || !toastMessage) return;
 
+  if (toastTimeout) {
+    clearTimeout(toastTimeout);
+  }
+
   toastMessage.textContent = message;
   toast.classList.add('show');
 
-  setTimeout(() => {
+  toastTimeout = setTimeout(() => {
     toast.classList.remove('show');
+    toastTimeout = null;
   }, 3500);
 }
 
