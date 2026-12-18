@@ -7,8 +7,8 @@ A modern, high-performance developer portfolio built specifically for **Soham Pa
 ## 🌟 Highlights & Features
 
 - **Personalized Showcase**: Features Soham's authentic profile, full high-resolution portrait, academic achievements (SPPU B.E. Computer Engineering, 8.23 CGPA), and verified badges.
-- **Flagship Project Deep Dive**: Detailed breakdown of **GenBank: Core Banking & NetBanking Enterprise Platform** with live production link ([genbank-portal.onrender.com](https://genbank-portal.onrender.com/)), interactive architecture modal, double-entry clearing ledger, JPA `@Version` optimistic locking, decoupled Python FastAPI OTP microservice, Docker Compose containerization, and 49 automated tests across JUnit 5, MockMvc, H2, and FastAPI `pytest` with GitHub Actions CI.
-- **LeetCode & Problem Solving Tracker**: Showcases Soham's **100 Days Badge 2026**, **151 active days**, **81-day maximum streak**, **57 solved problems** (48 Easy, 8 Medium, 1 Hard), **209 submissions**, and HackerRank **3-Star Java** & **1-Star Python** badges.
+- **Flagship Project Deep Dive**: Detailed breakdown of **GenBank: Core Banking & NetBanking Platform** with live production link ([genbank-portal.onrender.com](https://genbank-portal.onrender.com/)), interactive architecture modal, double-entry clearing ledger, JPA `@Version` optimistic locking, decoupled Python FastAPI OTP microservice, Docker Compose containerization, and 49 automated tests across JUnit 5, MockMvc, H2, and FastAPI `pytest` with GitHub Actions CI.
+- **LeetCode & Problem Solving Tracker**: Showcases Soham's **100 Days Badge 2026**, **160 active days**, **81-day maximum streak**, **63 solved problems** (53 Easy, 9 Medium, 1 Hard), **221 submissions**, and HackerRank **4-Star Java** & **1-Star Python** badges.
 - **Interactive Developer CLI Terminal**: Built-in interactive console where recruiters and engineers can run commands like `help`, `projects`, `skills`, `leetcode`, `hackerrank`, `education`, `resume`, `contact`, and `sudo hire`!
 - **Refined Day & Night Mode**: Clean dual-theme design (crisp light theme in Day mode, deep luminous dark mode at Night) with persistent local storage.
 - **Embedded Official Logos**: Inline vector SVGs for GitHub, LinkedIn, LeetCode, and HackerRank rendered cleanly across all browsers.
@@ -33,7 +33,7 @@ d:\Project\Portfolio\
     └── images\
         ├── avatar.jpg                  # Original high-res studio portrait (1024x1024)
         ├── badge-100-days.png          # Official LeetCode 100 Days 2026 Badge (transparent)
-        ├── badge-hackerrank-java.png   # HackerRank Java 3-Star Badge (transparent)
+        ├── badge-hackerrank-java.png   # HackerRank Java 4-Star Badge (transparent)
         ├── badge-hackerrank-python.png # HackerRank Python 1-Star Badge (transparent)
         └── leetcode-badge.png          # Full congratulatory LeetCode milestone graphic
 ```
