@@ -300,9 +300,9 @@ function initTerminal() {
       case 'leetcode':
         response.innerHTML = `
           <div class="text-sm space-y-1">
-            <p><span class="text-amber-400 font-bold">Handle:</span> @Soham416 (Global Rank: 2,608,970)</p>
-            <p><span class="text-emerald-400 font-bold">Problems Solved:</span> 57 in Java (Easy: 48 | Medium: 8 | Hard: 1)</p>
-            <p><span class="text-indigo-400 font-bold">Consistency:</span> 151 Active Days | 81-Day Max Streak | 209 Submissions</p>
+            <p><span class="text-amber-400 font-bold">Handle:</span> @Soham416 (Global Rank: 2,476,358)</p>
+            <p><span class="text-emerald-400 font-bold">Problems Solved:</span> 63 in Java (Easy: 53 | Medium: 9 | Hard: 1)</p>
+            <p><span class="text-indigo-400 font-bold">Consistency:</span> 160 Active Days | 81-Day Max Streak | 221 Submissions</p>
             <p><span class="text-amber-300 font-bold">Badges Awarded:</span> 100 Days Badge 2026, 50 Days Badge 2026</p>
             <a href="https://leetcode.com/u/Soham416/" target="_blank" rel="noopener noreferrer" class="text-indigo-400 underline">leetcode.com/u/Soham416/</a>
           </div>
@@ -313,7 +313,7 @@ function initTerminal() {
         response.innerHTML = `
           <div class="text-sm space-y-1">
             <p><span class="text-amber-400 font-bold">Handle:</span> @patilsoham189</p>
-            <p><span class="text-emerald-400 font-bold">Badges:</span> ⭐⭐⭐ Java 3-Star Badge | ⭐ Python 1-Star Badge</p>
+            <p><span class="text-emerald-400 font-bold">Badges:</span> ⭐⭐⭐⭐ Java 4-Star Badge | ⭐ Python 1-Star Badge</p>
             <a href="https://www.hackerrank.com/profile/patilsoham189" target="_blank" rel="noopener noreferrer" class="text-indigo-400 underline">hackerrank.com/profile/patilsoham189</a>
           </div>
         `;
@@ -351,7 +351,7 @@ function initTerminal() {
         response.innerHTML = `
           <div class="p-3 bg-emerald-950/60 border border-emerald-500/40 rounded-lg text-sm space-y-2">
             <p class="text-emerald-300 font-bold text-base">🎉 ACCESS GRANTED: Offer Letter Initialized!</p>
-            <p class="text-emerald-200">You've unlocked a proactive Full-Stack Java Engineer with 151 active days on LeetCode (81-day max streak) and real Spring Boot + FastAPI microservices architecture experience.</p>
+            <p class="text-emerald-200">You've unlocked a proactive Full-Stack Java Engineer with 160 active days on LeetCode (81-day max streak) and real Spring Boot + FastAPI microservices architecture experience.</p>
             <p class="text-white">Let's connect immediately:</p>
             <div class="flex items-center space-x-3 pt-1">
               <a href="mailto:patilsoham189@gmail.com?subject=Interview%20Invitation%20for%20Soham%20Patil" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-xs font-semibold">Email Soham Now</a>
