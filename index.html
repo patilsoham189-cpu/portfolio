@@ -548,7 +548,7 @@
                   <i data-lucide="check" class="w-3.5 h-3.5"></i>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-700 dark:text-zinc-300">
-                  <strong class="text-slate-900 dark:text-white">Double-Entry Clearing Ledger &amp; Optimistic Locking:</strong> Logged every transaction with dual <span class="font-mono text-xs">DEBIT</span> / <span class="font-mono text-xs">CREDIT</span> records bound by <span class="font-mono text-xs">TXN...</span> reference IDs, and used JPA <span class="text-indigo-600 dark:text-indigo-300 font-mono font-semibold">@Version</span> optimistic locking to prevent conflicting balance updates.
+                  <strong class="text-slate-900 dark:text-white">Double-Entry Clearing Ledger &amp; Optimistic Locking:</strong> Logged every transaction with dual <span class="font-mono text-xs">DEBIT</span> / <span class="font-mono text-xs">CREDIT</span> records bound by <span class="font-mono text-xs">TXN...</span> reference IDs, and used JPA <span class="text-indigo-600 dark:text-indigo-300 font-mono font-semibold">@Version</span> optimistic locking with single-use transfer idempotency tokens to prevent conflicting or duplicate updates.
                 </p>
               </div>
 
@@ -557,7 +557,7 @@
                   <i data-lucide="check" class="w-3.5 h-3.5"></i>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-700 dark:text-zinc-300">
-                  <strong class="text-slate-900 dark:text-white">Decoupled FastAPI OTP Microservice:</strong> Integrated a dedicated Python FastAPI service called over REST featuring CSPRNG (<span class="font-mono text-xs">secrets</span>) OTP generation, 5-minute TTL expiration, 3-attempt lockout, and sliding-window rate limiting.
+                  <strong class="text-slate-900 dark:text-white">Decoupled FastAPI OTP Microservice:</strong> Integrated a dedicated Python FastAPI service secured with internal <span class="font-mono text-xs">X-Internal-API-Key</span> auth, featuring CSPRNG (<span class="font-mono text-xs">secrets</span>) OTP generation, 5-minute TTL expiration, 3-attempt lockout, and per-IP rate limiting.
                 </p>
               </div>
 
@@ -566,7 +566,7 @@
                   <i data-lucide="check" class="w-3.5 h-3.5"></i>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-700 dark:text-zinc-300">
-                  <strong class="text-slate-900 dark:text-white">Security &amp; CBS Terminal:</strong> Hardened with Spring Security 6 (salted BCrypt hashing &amp; CSRF protection), plus an admin CBS terminal supporting live audit logs, multi-field search, and <span class="font-mono text-xs">ACTIVE / FROZEN / BLOCKED</span> account controls.
+                  <strong class="text-slate-900 dark:text-white">Security &amp; CBS Terminal:</strong> Hardened with fail-closed Spring Security 6 (RBAC, BCrypt, CSRF, session rotation, and login lockout), plus an admin CBS terminal with a Teller Cash Credit Desk, live audit logs, multi-field search, and <span class="font-mono text-xs">ACTIVE / FROZEN / BLOCKED</span> controls.
                 </p>
               </div>
 
@@ -575,7 +575,7 @@
                   <i data-lucide="check" class="w-3.5 h-3.5"></i>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-700 dark:text-zinc-300">
-                  <strong class="text-slate-900 dark:text-white">49 Automated Full-Stack &amp; CI Tests:</strong> Verified with 41 Java tests (<span class="font-mono text-xs">BankingServiceTests</span>, <span class="font-mono text-xs">BankControllerIntegrationTests</span>, <span class="font-mono text-xs">GenBankApplicationTests</span>) + 8 FastAPI <span class="font-mono text-xs">pytest</span> tests on GitHub Actions CI, packaged with Docker Compose.
+                  <strong class="text-slate-900 dark:text-white">60 Automated Full-Stack &amp; CI Tests:</strong> Verified with 51 Java tests (<span class="font-mono text-xs">BankingServiceTests</span>, <span class="font-mono text-xs">BankControllerIntegrationTests</span>, <span class="font-mono text-xs">GenBankApplicationTests</span>) + 9 FastAPI <span class="font-mono text-xs">pytest</span> tests on GitHub Actions CI, packaged with Docker Compose.
                 </p>
               </div>
             </div>
@@ -598,7 +598,7 @@
           <div class="lg:col-span-5 bg-slate-900 text-zinc-100 rounded-2xl p-5 border border-slate-800 shadow-xl space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
               <span class="text-xs font-mono text-zinc-400">ARCHITECTURE OVERVIEW</span>
-              <span class="text-[11px] font-mono text-emerald-400 font-bold">49 Automated Tests · CI</span>
+              <span class="text-[11px] font-mono text-emerald-400 font-bold">60 Automated Tests · CI</span>
             </div>
 
             <!-- Architecture Diagram Snippet -->
@@ -618,7 +618,7 @@
                   <span class="text-indigo-300 font-bold">Spring Boot 4 Core Engine</span>
                   <span class="text-[10px] text-indigo-400 whitespace-nowrap">Java 21</span>
                 </div>
-                <p class="text-[11px] text-zinc-400">RBAC Security · Double-Entry Ledger · @Version Lock</p>
+                <p class="text-[11px] text-zinc-400">Fail-Closed RBAC · Double-Entry Ledger · Idempotency</p>
               </div>
 
               <div class="grid grid-cols-2 gap-2 pt-1">
@@ -1256,7 +1256,7 @@
             <span>1. Double-Entry Clearing Ledger &amp; Optimistic Locking</span>
           </h4>
           <p class="leading-relaxed">
-            In financial platforms, concurrent debits or transfers can cause race conditions and inconsistent balances. GenBank logs every transfer as dual <code class="text-indigo-600 dark:text-indigo-300 font-mono">DEBIT</code> and <code class="text-indigo-600 dark:text-indigo-300 font-mono">CREDIT</code> records bound by a <code class="text-indigo-600 dark:text-indigo-300 font-mono">TXN...</code> reference ID with a composite unique constraint <code class="text-indigo-600 dark:text-indigo-300 font-mono">(reference_id, account_number)</code>, and uses JPA <code class="text-indigo-600 dark:text-indigo-300 font-mono">@Version</code> optimistic locking on accounts to safely reject conflicting updates.
+            In financial platforms, concurrent debits or transfers can cause race conditions and inconsistent balances. GenBank logs every transfer as dual <code class="text-indigo-600 dark:text-indigo-300 font-mono">DEBIT</code> and <code class="text-indigo-600 dark:text-indigo-300 font-mono">CREDIT</code> records bound by a <code class="text-indigo-600 dark:text-indigo-300 font-mono">TXN...</code> reference ID with a composite unique constraint <code class="text-indigo-600 dark:text-indigo-300 font-mono">(reference_id, account_number)</code>, and uses JPA <code class="text-indigo-600 dark:text-indigo-300 font-mono">@Version</code> optimistic locking on accounts to safely reject conflicting updates, paired with single-use transfer idempotency tokens to prevent duplicate submissions.
           </p>
         </div>
 
@@ -1267,7 +1267,7 @@
             <span>2. Decoupled Python FastAPI OTP Service</span>
           </h4>
           <p class="leading-relaxed">
-            OTP generation and verification are isolated in an independent <strong class="text-slate-900 dark:text-white">Python FastAPI (Uvicorn)</strong> microservice invoked by Spring Boot over REST. It uses Python's cryptographically secure <code class="text-emerald-700 dark:text-emerald-400 font-mono">secrets</code> module, enforces a 5-minute TTL expiration, locks out after 3 failed attempts, and applies sliding-window rate limiting.
+            OTP generation and verification are isolated in an independent <strong class="text-slate-900 dark:text-white">Python FastAPI (Uvicorn)</strong> microservice invoked by Spring Boot over REST with internal <code class="text-emerald-700 dark:text-emerald-400 font-mono">X-Internal-API-Key</code> auth. It uses Python's cryptographically secure <code class="text-emerald-700 dark:text-emerald-400 font-mono">secrets</code> module, enforces a 5-minute TTL expiration, locks out after 3 failed attempts, and applies sliding-window rate limiting.
           </p>
         </div>
 
@@ -1278,7 +1278,7 @@
             <span>3. Spring Security 6 RBAC &amp; CBS Terminal</span>
           </h4>
           <p class="leading-relaxed">
-            Enforces strict role separation between customer NetBanking portals (accounts, fund transfers, statements with Indian banking identifiers like <code class="text-indigo-600 dark:text-indigo-300 font-mono">GBIN0GENBNK</code> IFSC) and the Core Banking System (CBS) administrative terminal (live clearing audit log, multi-field customer search, and <code class="text-indigo-600 dark:text-indigo-300 font-mono">ACTIVE / FROZEN / BLOCKED</code> account status controls), secured with salted BCrypt hashing and CSRF protection.
+            Enforces fail-closed RBAC separation between customer NetBanking portals (accounts, fund transfers, statements with Indian banking identifiers like <code class="text-indigo-600 dark:text-indigo-300 font-mono">GBIN0GENBNK</code> IFSC) and the Core Banking System (CBS) administrative terminal (Teller Cash Credit Desk, live clearing audit log, multi-field customer search, and <code class="text-indigo-600 dark:text-indigo-300 font-mono">ACTIVE / FROZEN / BLOCKED</code> account controls), secured with salted BCrypt hashing, CSRF protection, session rotation, and login lockout.
           </p>
         </div>
 
@@ -1289,7 +1289,7 @@
             <span class="text-xs font-mono text-slate-500 dark:text-zinc-400">JUnit 5 + MockMvc + Pytest + Docker</span>
           </div>
           <p class="text-xs text-slate-700 dark:text-zinc-300">
-            <strong>49 automated tests</strong> (41 Java tests covering service edge cases, MockMvc CSRF/security, HTML ledger reflection, and <code class="font-mono">@Version</code> concurrency + 8 FastAPI <code class="font-mono">pytest</code> microservice tests) enforced via GitHub Actions CI, with multi-service containerization using <code class="font-mono">Dockerfile</code> and <code class="font-mono">docker-compose.yml</code>.
+            <strong>60 automated tests</strong> (51 Java tests covering service edge cases, MockMvc CSRF/security, HTML ledger reflection, and <code class="font-mono">@Version</code> concurrency + 9 FastAPI <code class="font-mono">pytest</code> microservice tests) enforced via GitHub Actions CI, with multi-service containerization using <code class="font-mono">Dockerfile</code> and <code class="font-mono">docker-compose.yml</code>.
           </p>
         </div>
 
