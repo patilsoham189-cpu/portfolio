@@ -275,7 +275,7 @@ function initTerminal() {
             <div>
               <p class="text-emerald-400 font-bold">⚡ GenBank: Core Banking &amp; NetBanking Platform</p>
               <p class="text-zinc-400">Stack: Java 21 LTS, Spring Boot 4, MySQL, Python FastAPI, Spring Security 6, Hibernate 7, Thymeleaf, Docker, JUnit 5, Mockito</p>
-              <p class="text-zinc-400">Highlights: Double-entry clearing ledger, optimistic locking (@Version), CSPRNG FastAPI OTP microservice, RBAC security, 49 automated tests + GitHub Actions CI.</p>
+              <p class="text-zinc-400">Highlights: Double-entry clearing ledger, optimistic locking (@Version), single-use transfer idempotency tokens, fail-closed RBAC &amp; CSRF security, Teller Cash Credit Desk, FastAPI OTP microservice (X-Internal-API-Key), 60 automated tests (51 Java + 9 pytest) + GitHub Actions CI.</p>
               <div class="flex flex-wrap gap-3 pt-1">
                 <a href="https://genbank-portal.onrender.com/" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline hover:text-emerald-300">Live Portal: genbank-portal.onrender.com</a>
                 <a href="https://github.com/patilsoham189-cpu/GenBank" target="_blank" rel="noopener noreferrer" class="text-indigo-400 underline hover:text-indigo-300">github.com/patilsoham189-cpu/GenBank</a>
